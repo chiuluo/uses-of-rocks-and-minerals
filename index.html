@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>3-3 岩石、礦物的應用｜互動評量與統計檢討系統</title>
   <style>
     :root {
@@ -931,22 +930,25 @@
 
     <!-- 登入與準備畫面 -->
     <div id="student-setup-card" class="card">
-      <h2 class="card-title">🎒 學生基本資料與測驗說明</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <h2 class="card-title" style="margin:0;">🎒 學生基本資料與測驗說明</h2>
+        <span id="cloud-status-badge" class="badge">💾 單機離線模式</span>
+      </div>
       <p style="margin:0 0 10px; color:var(--text-muted);">
         本測驗取材自自然科學「<strong>3-3 岩石、礦物的應用</strong>」（課本 P.90-91、習作 P.34、作業簿第16回），共 10 道互動題型，包含是非題、選擇題、連連看、分類題、填空題、多選題與情境簡答題。交卷後系統將自動計分並保存資料，提供教師進行班級統計與錯題檢討。
       </p>
       <div class="form-grid">
         <div class="field">
           <label for="stu-class">班級</label>
-          <input id="stu-class" type="text" value="六年甲班" placeholder="例如：六年甲班" />
+          <input id="stu-class" type="text" value="六年甲班" placeholder="例如：六年甲班">
         </div>
         <div class="field">
           <label for="stu-seat">座號</label>
-          <input id="stu-seat" type="number" min="1" max="60" placeholder="例如：12" />
+          <input id="stu-seat" type="number" min="1" max="60" placeholder="例如：12">
         </div>
         <div class="field">
           <label for="stu-name">姓名（必填）</label>
-          <input id="stu-name" type="text" placeholder="請輸入學生姓名" />
+          <input id="stu-name" type="text" placeholder="請輸入學生姓名">
         </div>
       </div>
       <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
@@ -985,6 +987,7 @@
 
     <!-- 交卷個人成績與檢討畫面 -->
     <div id="quiz-result-area" class="hidden">
+      <div id="upload-status-banner" class="alert alert-info hidden"></div>
       <div class="score-hero">
         <div class="score-circle">
           <div class="num" id="res-score">0</div>
@@ -1010,6 +1013,48 @@
 
   <!-- ==================== 2. 統計與檢討分析 ==================== -->
   <section id="stats-view" class="view-section">
+    <!-- Google Sheet 雲端收集設定 -->
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:10px;">
+        <div>
+          <h2 class="card-title" style="margin-bottom:4px;">☁️ Google 試算表自動收集設定（跨平板免傳檔）</h2>
+          <p style="margin:0; font-size:0.88rem; color:var(--text-muted);">
+            設定老師的 Google Apps Script 網頁應用程式網址後，不同平板上的學生交卷會自動上傳至同一份 Google 試算表。
+          </p>
+        </div>
+        <span id="stats-cloud-badge" class="badge">未設定雲端網址</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <input id="gas-url-input" type="url" placeholder="貼上 https://script.google.com/macros/s/.../exec" style="flex:1; min-width:260px; padding:9px 12px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:0.92rem;">
+        <button class="btn btn-primary btn-sm" onclick="saveGasUrl()">💾 儲存網址</button>
+        <button class="btn btn-outline btn-sm" onclick="testGasConnection()">🔌 測試連線</button>
+        <button class="btn btn-success btn-sm" onclick="syncFromGoogleSheet()">🔄 從試算表同步全班資料</button>
+        <button class="btn btn-outline btn-sm" onclick="retryPendingUploads()">☁️ 補傳未同步紀錄</button>
+        <button class="btn btn-outline btn-sm" onclick="downloadBoundHtml()" title="產生已內建試算表網址的 HTML 檔，直接發給學生平板開啟即可自動上傳">📦 下載已綁定學生版 HTML</button>
+      </div>
+      <div id="gas-msg" class="alert alert-info hidden" style="margin-top:12px; margin-bottom:0;"></div>
+
+      <details style="margin-top:12px; background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:10px 14px;">
+        <summary style="cursor:pointer; font-weight:700; color:var(--primary-dark);">📖 點此展開：3 分鐘建立 Google 試算表接收端（附 Apps Script 程式碼）</summary>
+        <ol style="margin:10px 0; padding-left:20px; font-size:0.9rem; color:var(--text);">
+          <li>到 Google 雲端硬碟新增一份 <strong>Google 試算表</strong>（例如命名為「岩石礦物評量收集」）。</li>
+          <li>點選上方選單 <strong>「擴充功能」→「Apps Script」</strong>，將編輯器裡原本的程式碼全選刪除，貼上下方程式碼並按儲存。</li>
+          <li>點選右上角 <strong>「部署」→「新增部署」</strong>，類型選 <strong>「網頁應用程式」</strong>：
+            <ul style="margin:4px 0;">
+              <li>執行身分：選 <strong>「我」</strong></li>
+              <li>誰可以存取：務必選 <strong>「所有人」</strong>（學生平板才免登入 Google 帳號直接交卷）</li>
+            </ul>
+          </li>
+          <li>完成授權後複製產生的 <strong>網頁應用程式網址（以 <code>/exec</code> 結尾）</strong>，貼回上方輸入框按「💾 儲存網址」，再按「📦 下載已綁定學生版 HTML」把新檔案發給學生平板即可！</li>
+        </ol>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:0.88rem;">Apps Script 程式碼（Code.gs）：</strong>
+          <button class="btn btn-outline btn-sm" onclick="copyGasCode()">📋 複製程式碼</button>
+        </div>
+        <pre id="gas-code-pre" style="margin:0; padding:12px; background:#1e293b; color:#e2e8f0; border-radius:8px; overflow-x:auto; font-size:0.8rem; line-height:1.45;"></pre>
+      </details>
+    </div>
+
     <div class="card">
       <div class="toolbar">
         <div>
@@ -1021,7 +1066,7 @@
         <div class="toolbar-group">
           <label class="btn btn-outline btn-sm" style="cursor:pointer;">
             📥 匯入學生作答 (.json)
-            <input type="file" id="import-json-input" accept=".json" multiple class="hidden" onchange="importJsonFiles(event)" />
+            <input type="file" id="import-json-input" accept=".json" multiple="" class="hidden" onchange="importJsonFiles(event)">
           </label>
           <button class="btn btn-primary btn-sm" onclick="exportCSV()">📤 匯出統計報表 (.csv)</button>
           <button class="btn btn-outline btn-sm" onclick="exportAllJSON()">💾 備份全部資料 (.json)</button>
@@ -1093,7 +1138,7 @@
     <div id="students-table-card" class="card hidden">
       <div class="toolbar">
         <h3 class="card-title" style="margin:0;">📋 學生作答明細紀錄表</h3>
-        <input id="stu-search" type="text" placeholder="搜尋姓名或座號..." oninput="renderStudentsTable()" style="padding:7px 12px; border-radius:8px; border:1px solid var(--border); font-family:inherit; width:210px;" />
+        <input id="stu-search" type="text" placeholder="搜尋姓名或座號..." oninput="renderStudentsTable()" style="padding:7px 12px; border-radius:8px; border:1px solid var(--border); font-family:inherit; width:210px;">
       </div>
       <div class="table-wrap">
         <table>
@@ -1384,7 +1429,9 @@ const QUESTIONS = [
   }
 ];
 
-// ==================== 狀態與 LocalStorage ====================
+// ==================== 狀態、LocalStorage 與 Google Sheet 雲端設定 ====================
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxc1vno6F55MJ1lNhjhneeif6aTdzvUB5_dkb65puxg3hl7W5sMTveDkKlFkbJJPOLkdA/exec"; // __GAS_URL_HOOK__
+const GAS_STORAGE_KEY = 'rock_mineral_gas_url_v1';
 const STORAGE_KEY = 'rock_mineral_quiz_records_v1';
 let records = loadRecords();
 let currentStudent = null;
@@ -1396,6 +1443,348 @@ let timerInterval = null;
 let activeMatchLeft = null;
 let activeChipId = null;
 let focusedBlankId = 'b1';
+
+const GAS_SCRIPT_TEMPLATE = `const SHEET_NAME = '作答紀錄';
+
+function getTargetSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      '紀錄ID', '交卷時間', '班級', '座號', '姓名', '總分', '作答秒數',
+      'Q1得分', 'Q2得分', 'Q3得分', 'Q4得分', 'Q5得分',
+      'Q6得分', 'Q7得分', 'Q8得分', 'Q9得分', 'Q10得分',
+      'Q10(1)作答', 'Q10(2)作答', '完整JSON'
+    ]);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function jsonOutput_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) || 'list';
+    if (action === 'ping') {
+      return jsonOutput_({ ok: true, message: 'Google 試算表連線正常！' });
+    }
+    const sheet = getTargetSheet_();
+    const lastRow = sheet.getLastRow();
+    if (lastRow <= 1) {
+      return jsonOutput_({ ok: true, records: [] });
+    }
+    const values = sheet.getRange(2, 1, lastRow - 1, 20).getValues();
+    const records = [];
+    values.forEach(function(row) {
+      const rawJson = row[19];
+      if (rawJson) {
+        try {
+          const rec = JSON.parse(rawJson);
+          rec.syncStatus = 'synced';
+          records.push(rec);
+        } catch (err) {}
+      }
+    });
+    return jsonOutput_({ ok: true, records: records });
+  } catch (err) {
+    return jsonOutput_({ ok: false, error: err.toString() });
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const sheet = getTargetSheet_();
+    const rec = payload.record;
+    if (!rec || !rec.id) {
+      return jsonOutput_({ ok: false, error: '缺少作答紀錄資料' });
+    }
+
+    const qScores = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10']
+      .map(function(k) { return (rec.breakdown && rec.breakdown[k]) ? rec.breakdown[k].score : 0; });
+    const a10 = (rec.answers && rec.answers.q10) || {};
+    const rowData = [
+      rec.id,
+      rec.submittedAt,
+      rec.className,
+      rec.seat,
+      rec.name,
+      rec.totalScore,
+      rec.durationSec || 0
+    ].concat(qScores).concat([
+      a10.sq1 || '',
+      a10.sq2 || '',
+      JSON.stringify(rec)
+    ]);
+
+    const lastRow = sheet.getLastRow();
+    let foundRow = -1;
+    if (lastRow > 1) {
+      const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (let i = 0; i < ids.length; i++) {
+        if (String(ids[i][0]) === String(rec.id)) {
+          foundRow = i + 2;
+          break;
+        }
+      }
+    }
+
+    if (foundRow > 0) {
+      sheet.getRange(foundRow, 1, 1, rowData.length).setValues([rowData]);
+    } else {
+      sheet.appendRow(rowData);
+    }
+
+    return jsonOutput_({ ok: true, id: rec.id });
+  } catch (err) {
+    return jsonOutput_({ ok: false, error: err.toString() });
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+function getGasUrl() {
+  try {
+    const saved = localStorage.getItem(GAS_STORAGE_KEY);
+    if (saved && saved.trim()) return saved.trim();
+  } catch (e) {}
+  return (DEFAULT_GAS_URL || '').trim();
+}
+
+function updateCloudBadges() {
+  const url = getGasUrl();
+  const stuBadge = document.getElementById('cloud-status-badge');
+  const statsBadge = document.getElementById('stats-cloud-badge');
+  if (url) {
+    if (stuBadge) {
+      stuBadge.className = 'badge badge-green';
+      stuBadge.textContent = '☁️ 雲端試算表已連線（交卷自動上傳）';
+    }
+    if (statsBadge) {
+      statsBadge.className = 'badge badge-green';
+      statsBadge.textContent = '☁️ 已綁定試算表網址';
+    }
+  } else {
+    if (stuBadge) {
+      stuBadge.className = 'badge';
+      stuBadge.textContent = '💾 單機模式（尚未設定試算表）';
+    }
+    if (statsBadge) {
+      statsBadge.className = 'badge badge-amber';
+      statsBadge.textContent = '尚未設定試算表網址';
+    }
+  }
+}
+
+function showGasMsg(text, isWarn) {
+  const el = document.getElementById('gas-msg');
+  if (!el) return;
+  el.className = `alert ${isWarn ? 'alert-warn' : 'alert-info'}`;
+  el.textContent = text;
+  el.classList.remove('hidden');
+}
+
+function saveGasUrl() {
+  const input = document.getElementById('gas-url-input');
+  const url = (input.value || '').trim();
+  if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)) {
+    const proceed = confirm('這個網址看起來不像標準的 Google Apps Script 網頁應用程式網址（通常以 https://script.google.com/macros/s/.../exec 結尾），仍要儲存嗎？');
+    if (!proceed) return;
+  }
+  try {
+    if (url) localStorage.setItem(GAS_STORAGE_KEY, url);
+    else localStorage.removeItem(GAS_STORAGE_KEY);
+  } catch (e) {}
+  updateCloudBadges();
+  showGasMsg(url ? '已儲存 Google 試算表接收網址！建議按「測試連線」確認部署權限是否設為「所有人」。' : '已清除本機試算表網址設定。', false);
+}
+
+async function testGasConnection() {
+  const url = (document.getElementById('gas-url-input').value || '').trim() || getGasUrl();
+  if (!url) {
+    showGasMsg('請先貼上 Google Apps Script 網頁應用程式網址。', true);
+    return;
+  }
+  showGasMsg('⏳ 正在測試與 Google 試算表的連線...', false);
+  try {
+    const res = await fetch(`${url}?action=ping&t=${Date.now()}`);
+    const data = await res.json();
+    if (data && data.ok) {
+      showGasMsg(`✅ ${data.message || '連線成功！'} 學生交卷將可自動寫入 Google 試算表。`, false);
+    } else {
+      showGasMsg(`⚠️ 連線有回應但回傳異常：${(data && data.error) || '未知錯誤'}`, true);
+    }
+  } catch (err) {
+    showGasMsg('❌ 無法連線或權限不足。請確認網路正常，且 Apps Script 部署時「誰可以存取」已設為「所有人」。', true);
+  }
+}
+
+async function uploadRecordToGas(record) {
+  const url = getGasUrl();
+  if (!url || record.isSample) return { status: 'no_url' };
+
+  const bodyStr = JSON.stringify({ action: 'submit', record });
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: bodyStr
+    });
+    const data = await res.json();
+    if (data && data.ok) {
+      record.syncStatus = 'synced';
+      saveRecords();
+      return { status: 'synced' };
+    }
+    throw new Error((data && data.error) || 'Upload failed');
+  } catch (err) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      record.syncStatus = 'pending';
+      saveRecords();
+      return { status: 'pending' };
+    }
+    // 某些平板瀏覽器從 file:// 跨網域重導向時可能阻擋讀取回應，改以 no-cors 送出確保資料寫入試算表
+    try {
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: bodyStr
+      });
+      record.syncStatus = 'sent_unverified';
+      saveRecords();
+      return { status: 'sent_unverified' };
+    } catch (err2) {
+      record.syncStatus = 'pending';
+      saveRecords();
+      return { status: 'pending' };
+    }
+  }
+}
+
+async function syncFromGoogleSheet() {
+  const url = getGasUrl();
+  if (!url) {
+    showGasMsg('請先設定並儲存 Google Apps Script 網址。', true);
+    return;
+  }
+  showGasMsg('⏳ 正在從 Google 試算表拉回全班最新作答紀錄...', false);
+  try {
+    const res = await fetch(`${url}?action=list&t=${Date.now()}`);
+    const data = await res.json();
+    if (!data || !data.ok) {
+      showGasMsg(`⚠️ 同步失敗：${(data && data.error) || '無法讀取試算表'}`, true);
+      return;
+    }
+    const cloudRecords = Array.isArray(data.records) ? data.records : [];
+    const mergedMap = new Map();
+
+    // 先保留本機尚未上傳或模擬的紀錄，再用雲端資料覆蓋／新增
+    records.forEach(r => mergedMap.set(r.id, r));
+    cloudRecords.forEach(cr => {
+      cr.syncStatus = 'synced';
+      mergedMap.set(cr.id, cr);
+    });
+
+    records = Array.from(mergedMap.values()).sort((a, b) => new Date(a.submittedAt) - new Date(b.submittedAt));
+    saveRecords();
+    renderStatsDashboard();
+    showGasMsg(`✅ 同步完成！從 Google 試算表讀取 ${cloudRecords.length} 筆紀錄，目前共有 ${records.length} 筆資料。`, false);
+  } catch (err) {
+    showGasMsg('❌ 無法從 Google 試算表讀取資料，請確認網路與 Apps Script「所有人」存取權限。', true);
+  }
+}
+
+async function retryPendingUploads() {
+  const url = getGasUrl();
+  if (!url) {
+    showGasMsg('請先設定並儲存 Google 試算表網址。', true);
+    return;
+  }
+  const pending = records.filter(r => !r.isSample && r.syncStatus !== 'synced');
+  if (pending.length === 0) {
+    showGasMsg('✅ 本機所有正式作答紀錄皆已上傳至雲端！', false);
+    return;
+  }
+  showGasMsg(`⏳ 正在補傳 ${pending.length} 筆本機紀錄...`, false);
+  let okCount = 0;
+  for (const rec of pending) {
+    const res = await uploadRecordToGas(rec);
+    if (res.status === 'synced' || res.status === 'sent_unverified') okCount++;
+  }
+  renderStatsDashboard();
+  showGasMsg(`✅ 已處理 ${okCount} / ${pending.length} 筆補傳紀錄。`, okCount < pending.length);
+}
+
+function downloadBoundHtml() {
+  const url = (document.getElementById('gas-url-input').value || '').trim() || getGasUrl();
+  if (!url) {
+    showGasMsg('請先貼上 Google Apps Script 網址，才能打包已綁定網址的學生版 HTML！', true);
+    return;
+  }
+  const baseHtml = window.__PRISTINE_HTML__;
+  if (!baseHtml) {
+    alert('無法取得原始範本內容，請重新整理頁面後再試一次。');
+    return;
+  }
+  const boundHtml = baseHtml.replace(
+    /const DEFAULT_GAS_URL = .*?; \/\/ __GAS_URL_HOOK__/,
+    () => `const DEFAULT_GAS_URL = ${JSON.stringify(url)}; // __GAS_URL_HOOK__`
+  );
+  const blob = new Blob([boundHtml], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'index_學生作答版(已綁定Google試算表).html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showGasMsg('📦 已下載「index_學生作答版(已綁定Google試算表).html」！把這個檔案傳到學生平板開啟，交卷就會自動上傳到您的試算表。', false);
+}
+
+function copyGasCode() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(GAS_SCRIPT_TEMPLATE).then(() => {
+      alert('已複製 Apps Script 程式碼！請貼到 Google 試算表的 Apps Script 編輯器中。');
+    }).catch(() => fallbackCopyText(GAS_SCRIPT_TEMPLATE));
+  } else {
+    fallbackCopyText(GAS_SCRIPT_TEMPLATE);
+  }
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  alert('已複製 Apps Script 程式碼！');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  window.__PRISTINE_HTML__ = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramGas = params.get('gas');
+    if (paramGas && paramGas.trim()) {
+      localStorage.setItem(GAS_STORAGE_KEY, paramGas.trim());
+    }
+  } catch (e) {}
+  const pre = document.getElementById('gas-code-pre');
+  if (pre) pre.textContent = GAS_SCRIPT_TEMPLATE;
+  const urlInput = document.getElementById('gas-url-input');
+  if (urlInput) urlInput.value = getGasUrl();
+  updateCloudBadges();
+});
 
 function loadRecords() {
   try {
@@ -1914,7 +2303,8 @@ function submitQuiz() {
     totalScore: graded.totalScore,
     answers: clonedAnswers,
     breakdown: graded.breakdown,
-    isSample: false
+    isSample: false,
+    syncStatus: getGasUrl() ? 'pending' : 'local_only'
   };
 
   records.push(record);
@@ -1922,6 +2312,48 @@ function submitQuiz() {
   latestSubmittedRecord = record;
 
   renderPersonalResult(record);
+  autoUploadSubmission(record);
+}
+
+async function autoUploadSubmission(record) {
+  const banner = document.getElementById('upload-status-banner');
+  if (!banner) return;
+  banner.removeAttribute('style');
+  const url = getGasUrl();
+  if (!url) {
+    banner.className = 'alert alert-info';
+    banner.innerHTML = '💾 目前為單機模式（未綁定 Google 試算表網址），成績已儲存在這台平板上，請點擊下方「下載個人作答檔」傳給老師。';
+    banner.classList.remove('hidden');
+    return;
+  }
+  banner.className = 'alert alert-info';
+  banner.innerHTML = '⏳ 正在將你的作答資料與分數自動傳送至老師的 Google 試算表...';
+  banner.classList.remove('hidden');
+
+  const res = await uploadRecordToGas(record);
+  if (res.status === 'synced') {
+    banner.className = 'alert alert-info';
+    banner.style.background = 'var(--success-light)';
+    banner.style.borderColor = '#9ae6b4';
+    banner.style.color = 'var(--success)';
+    banner.innerHTML = '✅ <strong>已自動上傳至老師的 Google 試算表！</strong> 不必額外傳送檔案。';
+  } else if (res.status === 'sent_unverified') {
+    banner.className = 'alert alert-info';
+    banner.style.background = 'var(--success-light)';
+    banner.style.borderColor = '#9ae6b4';
+    banner.style.color = 'var(--success)';
+    banner.innerHTML = '✅ <strong>已送出作答資料至雲端試算表！</strong>（若老師確認未收到，可按下方「下載個人作答檔」備份）';
+  } else {
+    banner.className = 'alert alert-warn';
+    banner.innerHTML = `⚠️ <strong>目前網路不穩，暫時無法上傳至 Google 試算表</strong>（作答已安全保留於本機）。
+      <button class="btn btn-primary btn-sm" style="margin-left:8px;" onclick="retrySingleRecordUpload()">🔄 重新上傳</button>`;
+  }
+}
+
+function retrySingleRecordUpload() {
+  if (latestSubmittedRecord) {
+    autoUploadSubmission(latestSubmittedRecord);
+  }
 }
 
 function formatStudentAnswerText(q, ans) {
@@ -2193,6 +2625,9 @@ function adjustQ10Score(recId, newVal) {
   ) / 10;
   saveRecords();
   renderStatsDashboard();
+  if (getGasUrl() && !rec.isSample) {
+    uploadRecordToGas(rec).then(() => renderStudentsTable());
+  }
 }
 
 function renderStudentsTable() {
@@ -2213,7 +2648,7 @@ function renderStudentsTable() {
       <tr>
         <td>${escapeHtml(r.className)}</td>
         <td>${escapeHtml(r.seat)}</td>
-        <td><strong>${escapeHtml(r.name)}</strong> ${r.isSample ? '<span class="badge">模擬</span>' : ''}</td>
+        <td><strong>${escapeHtml(r.name)}</strong> ${r.isSample ? '<span class="badge">模擬</span>' : r.syncStatus === 'synced' ? '<span class="badge badge-green">☁️ 已同步</span>' : r.syncStatus === 'sent_unverified' ? '<span class="badge badge-green">☁️ 已送出</span>' : getGasUrl() ? '<span class="badge badge-amber">⏳ 未同步</span>' : ''}</td>
         <td><strong style="font-size:1rem; color:${r.totalScore >= 60 ? 'var(--success)' : 'var(--danger)'};">${r.totalScore}</strong></td>
         <td>${formatDuration(r.durationSec || 0)}</td>
         <td style="font-size:0.82rem; color:var(--text-muted);">${new Date(r.submittedAt).toLocaleString('zh-TW')}</td>
@@ -2234,6 +2669,8 @@ function viewRecordDetail(recId) {
   document.getElementById('student-setup-card').classList.add('hidden');
   document.getElementById('quiz-active-area').classList.add('hidden');
   renderPersonalResult(rec);
+  const banner = document.getElementById('upload-status-banner');
+  if (banner) banner.classList.add('hidden');
 }
 
 function deleteRecord(recId) {
@@ -2401,5 +2838,6 @@ function loadSampleData() {
   renderStatsDashboard();
 }
 </script>
-</body>
-</html>
+
+
+</body></html>
