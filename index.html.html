@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3-3 岩石、礦物的應用｜互動評量與統計檢討系統</title>
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --surface-alt: #f9f7f2;
+      --border: #dfd9cd;
+      --text: #272522;
+      --text-muted: #666159;
+      --primary: #2b6cb0;
+      --primary-dark: #1e4e8c;
+      --primary-light: #ebf4ff;
+      --accent: #b7791f;
+      --accent-light: #fefcbf;
+      --success: #2f855a;
+      --success-light: #e6fffa;
+      --warning: #c05621;
+      --warning-light: #fffaf0;
+      --danger: #c53030;
+      --danger-light: #fff5f5;
+      --shadow: 0 4px 16px rgba(39, 37, 34, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Header & Navigation */
+    .topbar {
+      background: linear-gradient(135deg, #2d3748 0%, #2b6cb0 100%);
+      color: #fff;
+      padding: 16px 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.16);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      opacity: 0.88;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.24);
+    }
+
+    .nav-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      border-color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 24px auto 60px;
+      padding: 0 18px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary-dark);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .badge-amber {
+      background: var(--accent-light);
+      color: #744210;
+    }
+
+    .badge-green {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .badge-red {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #276749;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-alt);
+      border-color: #bfb7a7;
+    }
+
+    .btn-danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: #feb2b2;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-light);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+    }
+
+    /* Student Info Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .field input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.14);
+    }
+
+    /* Quiz Progress & Navigation */
+    .quiz-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #eae6dd;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3182ce, #38a169);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .q-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .q-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .q-dot.answered {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .q-dot.current {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .timer-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .q-num {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .q-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .q-stem {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #1a202c;
+    }
+
+    .q-context {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 14px;
+      font-size: 0.96rem;
+      color: #2d3748;
+    }
+
+    /* True/False Buttons */
+    .tf-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      max-width: 460px;
+    }
+
+    .tf-btn {
+      padding: 18px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.16s;
+      font-family: inherit;
+    }
+
+    .tf-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .tf-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Multiple Choice */
+    .mc-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mc-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.98rem;
+      transition: all 0.15s;
+      width: 100%;
+    }
+
+    .mc-option:hover {
+      border-color: var(--primary);
+      background: #f0f7ff;
+    }
+
+    .mc-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .mc-key {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .mc-option.selected .mc-key {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Matching (SVG Lines) */
+    .match-wrapper {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 90px 1fr;
+      align-items: stretch;
+      gap: 0;
+      user-select: none;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .match-item {
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.15s;
+      font-size: 0.96rem;
+    }
+
+    .match-item:hover {
+      border-color: var(--primary);
+    }
+
+    .match-item.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .match-item.paired {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .match-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #a0aec0;
+      flex-shrink: 0;
+    }
+
+    .match-item.paired .match-dot,
+    .match-item.active .match-dot {
+      background: var(--primary);
+    }
+
+    .match-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Classification Buckets */
+    .classify-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      min-height: 64px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px solid var(--primary);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .chip.picked {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: #744210;
+      transform: scale(1.03);
+    }
+
+    .buckets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .bucket {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfbf8;
+      min-height: 120px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .bucket.drop-hover, .bucket:hover {
+      border-color: var(--primary);
+      background: #f4f9ff;
+    }
+
+    .bucket-title {
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--primary-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bucket-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Fill in the blank */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .bank-word {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .bank-word:hover {
+      background: var(--primary-light);
+    }
+
+    .blank-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 1rem;
+    }
+
+    .blank-input {
+      width: 130px;
+      padding: 6px 10px;
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.98rem;
+      background: #fff;
+    }
+
+    .blank-input.focused {
+      background: #ebf8ff;
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.2);
+    }
+
+    /* Short answer */
+    .sa-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface-alt);
+      margin-bottom: 12px;
+    }
+
+    .sa-box label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .sa-box textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* Results & Review */
+    .score-hero {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+      align-items: center;
+      background: linear-gradient(135deg, #ebf8ff 0%, #f0fff4 100%);
+      border: 2px solid #bee3f8;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .score-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: #fff;
+      border: 6px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    .score-circle .num {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--primary-dark);
+    }
+
+    .score-circle .sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-left-width: 6px;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .review-item.correct { border-left-color: var(--success); }
+    .review-item.partial { border-left-color: var(--accent); }
+    .review-item.wrong { border-left-color: var(--danger); }
+
+    .explain-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 0.92rem;
+      color: #2d3748;
+    }
+
+    /* Dashboard / Statistics */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 58px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+      font-size: 0.88rem;
+    }
+
+    .bar-track {
+      height: 16px;
+      background: #ede9df;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+
+    .alert-info {
+      background: var(--primary-light);
+      border: 1px solid #bee3f8;
+      color: var(--primary-dark);
+    }
+
+    .alert-warn {
+      background: var(--warning-light);
+      border: 1px solid #fbd38d;
+      color: #7b341e;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .match-wrapper {
+        grid-template-columns: 1fr 48px 1fr;
+      }
+      .score-hero {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">🪨</div>
+      <div>
+        <h1>3-3 岩石、礦物的應用｜互動評量系統</h1>
+        <p>依據學習評量設計規準 × 素養導向評量指標編製（共 10 題，滿分 100 分）</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="主要功能切換">
+      <button class="nav-btn active" data-tab="quiz-view" onclick="switchTab('quiz-view')">📝 學生作答區</button>
+      <button class="nav-btn" data-tab="stats-view" onclick="switchTab('stats-view')">📊 統計與檢討分析</button>
+      <button class="nav-btn" data-tab="rubric-view" onclick="switchTab('rubric-view')">📋 評量規準與雙向細目表</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== 1. 學生作答區 ==================== -->
+  <section id="quiz-view" class="view-section active">
+
+    <!-- 登入與準備畫面 -->
+    <div id="student-setup-card" class="card">
+      <h2 class="card-title">🎒 學生基本資料與測驗說明</h2>
+      <p style="margin:0 0 10px; color:var(--text-muted);">
+        本測驗取材自自然科學「<strong>3-3 岩石、礦物的應用</strong>」（課本 P.90-91、習作 P.34、作業簿第16回），共 10 道互動題型，包含是非題、選擇題、連連看、分類題、填空題、多選題與情境簡答題。交卷後系統將自動計分並保存資料，提供教師進行班級統計與錯題檢討。
+      </p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="stu-class">班級</label>
+          <input id="stu-class" type="text" value="六年甲班" placeholder="例如：六年甲班" />
+        </div>
+        <div class="field">
+          <label for="stu-seat">座號</label>
+          <input id="stu-seat" type="number" min="1" max="60" placeholder="例如：12" />
+        </div>
+        <div class="field">
+          <label for="stu-name">姓名（必填）</label>
+          <input id="stu-name" type="text" placeholder="請輸入學生姓名" />
+        </div>
+      </div>
+      <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <button class="btn btn-primary" onclick="startQuiz()">🚀 開始作答（計時開始）</button>
+        <span style="font-size:0.86rem; color:var(--text-muted);">作答時間僅供教師了解題目難易與答題節奏，不限制強制交卷。</span>
+      </div>
+    </div>
+
+    <!-- 作答進行中 -->
+    <div id="quiz-active-area" class="hidden">
+      <div class="quiz-status-bar">
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="student-banner">學生：—</span>
+            <span id="progress-text">已作答 0 / 10 題</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="q-dots" id="q-dots"></div>
+        <div class="timer-pill">⏱️ <span id="timer-display">00:00</span></div>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" id="btn-prev" onclick="navigateQuestion(-1)">⬅️ 上一題</button>
+          <button class="btn btn-outline" id="btn-next" onclick="navigateQuestion(1)">下一題 ➡️</button>
+          <button class="btn btn-outline" onclick="toggleShowAll()" id="btn-toggle-all">📄 展開全部題目</button>
+        </div>
+        <button class="btn btn-success" onclick="submitQuiz()">✅ 檢查並交卷計分</button>
+      </div>
+    </div>
+
+    <!-- 交卷個人成績與檢討畫面 -->
+    <div id="quiz-result-area" class="hidden">
+      <div class="score-hero">
+        <div class="score-circle">
+          <div class="num" id="res-score">0</div>
+          <div class="sub">/ 100 分</div>
+        </div>
+        <div>
+          <h2 style="margin:0 0 6px;" id="res-title">作答完成！</h2>
+          <p style="margin:0 0 10px; color:var(--text-muted);" id="res-meta"></p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="downloadSingleRecord()">💾 下載個人作答檔 (.json)</button>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('stats-view')">📊 前往班級統計與檢討</button>
+            <button class="btn btn-outline btn-sm" onclick="resetForNextStudent()">🔄 下一位學生作答</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🔍 個人逐題作答檢討與詳解</h3>
+        <div id="personal-review-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 統計與檢討分析 ==================== -->
+  <section id="stats-view" class="view-section">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2 class="card-title" style="margin-bottom:4px;">📊 班級作答資料收集與統計檢討中心</h2>
+          <p style="margin:0; font-size:0.88rem; color:var(--text-muted);">
+            自動彙整本機瀏覽器紀錄，亦支援匯入多位學生的 JSON 作答檔進行跨電腦統計與課堂檢討。
+          </p>
+        </div>
+        <div class="toolbar-group">
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📥 匯入學生作答 (.json)
+            <input type="file" id="import-json-input" accept=".json" multiple class="hidden" onchange="importJsonFiles(event)" />
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="exportCSV()">📤 匯出統計報表 (.csv)</button>
+          <button class="btn btn-outline btn-sm" onclick="exportAllJSON()">💾 備份全部資料 (.json)</button>
+          <button class="btn btn-outline btn-sm" onclick="loadSampleData()">🧪 載入15筆模擬班級資料</button>
+          <button class="btn btn-danger btn-sm" onclick="clearAllRecords()">🗑️ 清空紀錄</button>
+        </div>
+      </div>
+
+      <div id="stats-empty" class="alert alert-info">
+        目前尚無學生作答紀錄。請先至「<strong>📝 學生作答區</strong>」完成測驗，或點擊右上角「<strong>🧪 載入15筆模擬班級資料</strong>」立即預覽統計與錯題檢討功能，亦可匯入其他電腦下載的學生 JSON 檔。
+      </div>
+
+      <div id="stats-content" class="hidden">
+        <!-- KPI Cards -->
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+          <div class="card" style="margin-bottom:0;">
+            <h3 class="card-title">📈 各題平均得分率（紅標為重點檢討題）</h3>
+            <div id="chart-questions"></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h3 class="card-title">🎯 成績組距分佈 &amp; 概念掌握度</h3>
+            <div id="chart-distribution" style="margin-bottom:18px;"></div>
+            <h4 style="margin:12px 0 8px; font-size:0.95rem; color:var(--primary-dark);">岩石與礦物主題掌握率</h4>
+            <div id="chart-concepts"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 課堂逐題檢討與誘答選項分析 -->
+    <div id="class-review-card" class="card hidden">
+      <div class="toolbar" style="margin-bottom:10px;">
+        <h3 class="card-title" style="margin:0;">🧑‍🏫 課堂逐題檢討與錯誤選項分析</h3>
+        <div class="toolbar-group">
+          <select id="review-filter" onchange="renderClassReview()" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); font-family:inherit;">
+            <option value="all">顯示全部 10 題</option>
+            <option value="weak">僅顯示需優先檢討題（得分率 &lt; 70%）</option>
+          </select>
+        </div>
+      </div>
+      <div id="class-review-list"></div>
+    </div>
+
+    <!-- 第10題簡答題教師複核專區 -->
+    <div id="q10-grading-card" class="card hidden">
+      <h3 class="card-title">✍️ 第10題素養簡答題：學生作答彙整與教師複核微調</h3>
+      <p style="margin:0 0 12px; font-size:0.88rem; color:var(--text-muted);">
+        系統已依據「評分準則」關鍵字進行初步評分；老師可在檢討時依學生實際語意微調得分，統計報表將即時更新。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>班級座號 / 姓名</th>
+              <th>(1) 戶外階梯選材與理由</th>
+              <th>(2) 筆心礦物與理由</th>
+              <th>得分（可微調）</th>
+            </tr>
+          </thead>
+          <tbody id="q10-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 學生作答總表 -->
+    <div id="students-table-card" class="card hidden">
+      <div class="toolbar">
+        <h3 class="card-title" style="margin:0;">📋 學生作答明細紀錄表</h3>
+        <input id="stu-search" type="text" placeholder="搜尋姓名或座號..." oninput="renderStudentsTable()" style="padding:7px 12px; border-radius:8px; border:1px solid var(--border); font-family:inherit; width:210px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>班級</th>
+              <th>座號</th>
+              <th>姓名</th>
+              <th>總分</th>
+              <th>用時</th>
+              <th>交卷時間</th>
+              <th>各題得分（Q1–Q10）</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="students-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 評量規準與雙向細目表 ==================== -->
+  <section id="rubric-view" class="view-section">
+    <div class="card">
+      <h2 class="card-title">📚 教材內容提取（依據 3 個圖檔）</h2>
+      <p style="margin:0 0 12px; color:var(--text-muted);">
+        提取自《6上自然科學》課本 P.90–91「3-3 岩石、礦物的應用」、習作 P.34 及作業簿第16回（單元3 變動的大地），整理出 6 種核心岩石／礦物之性質、應用及教室觀察規範：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>名稱</th>
+              <th>類別</th>
+              <th>圖檔記載性質</th>
+              <th>生活中的應用</th>
+              <th>圖檔來源與對應題號</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>石墨</strong></td><td>礦物</td><td>顏色較黑、硬度小（非組成花崗岩的礦物）</td><td>鉛筆筆心的原料</td><td>課本 P.90、習作 P.34、作業簿第16回｜Q3, Q5, Q6, Q9, Q10</td></tr>
+            <tr><td><strong>石英</strong></td><td>礦物</td><td>良好結晶型態可稱為「水晶」（硬度大於硫磺，為花崗岩組成礦物）</td><td>加工成為飾品（如紫水晶）</td><td>課本 P.90、習作 P.34｜Q5, Q7, Q9</td></tr>
+            <tr><td><strong>板岩</strong></td><td>岩石</td><td>容易堆疊且質地堅硬（非火成岩）</td><td>原住民族建築石板屋的材料</td><td>課本 P.90、作業簿第16回｜Q2, Q6, Q9</td></tr>
+            <tr><td><strong>石灰岩</strong></td><td>岩石</td><td>主要由「方解石」組成</td><td>製作水泥的主要材料</td><td>課本 P.91、習作 P.34、作業簿第16回｜Q1, Q5, Q6, Q7</td></tr>
+            <tr><td><strong>花崗岩</strong></td><td>岩石</td><td>硬度較高（約 7 級），由石英、黑雲母、長石組成</td><td>建築材料（如牆壁、地板）</td><td>課本 P.91、作業簿第16回｜Q2, Q6, Q8, Q9, Q10</td></tr>
+            <tr><td><strong>硫磺</strong></td><td>礦物</td><td>容易燃燒（硬度小於石英）</td><td>製作火藥、煙火的原料</td><td>課本 P.91、習作 P.34、作業簿第16回｜Q4, Q5, Q6, Q10</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">🧭 修訂 Bloom 雙向細目表與評量規準檢核</h2>
+      <p style="margin:0 0 12px; color:var(--text-muted);">
+        參照《教學目標、能力指標與評量》雙向細目表、《B-4 附錄-小-4：學習評量設計能力檢測》17 條檢核重點（A-1 一般命題原則、A-2 特定題型原則）及《素養導向紙筆測驗要素》設計本評量：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>題號</th>
+              <th>互動題型</th>
+              <th>知識向度 × 認知歷程</th>
+              <th>評量重點</th>
+              <th>對應評量規準檢核</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Q1</td><td>是非題（○/✕）</td><td>事實知識 × 記憶</td><td>石灰岩作為水泥材料之基礎認識</td><td>A-1-1, A-1-2, A-2-1~A-2-4（單一概念、正面明確無含糊字詞）</td></tr>
+            <tr><td>Q2</td><td>是非題（○/✕）</td><td>概念知識 × 了解</td><td>辨別石板屋材料為板岩而非花崗岩</td><td>A-1-1, A-2-1~A-2-4（單一概念、明確指出岩石名稱）</td></tr>
+            <tr><td>Q3</td><td>情境單選題</td><td>事實知識 × 應用</td><td>由生活文具（鉛筆筆心）連結礦物石墨</td><td>A-2-5~A-2-10（完整問句、四種教材礦物具誘答力、無以上皆是/非）</td></tr>
+            <tr><td>Q4</td><td>因果單選題</td><td>概念知識 × 了解</td><td>連結硫磺「容易燃燒」特性與火藥應用</td><td>A-2-5~A-2-10（四選項各自對應不同礦物岩石特性，互不重疊）</td></tr>
+            <tr><td>Q5</td><td>SVG 互動連連看（配合題）</td><td>事實知識 × 記憶／了解</td><td>4 種岩石／礦物與生活成品之配對（習作 P.34）</td><td>A-1-1, A-2-11（配合題有效評量多項基礎知識連結）</td></tr>
+            <tr><td>Q6</td><td>互動分類題（拖曳／點選）</td><td>概念知識 × 分析</td><td>依用途區分「建築材料」與「文具／飾品／火藥原料」</td><td>A-1-1, A-2-12（分類標準明確，呼應課文 P.90 資源分類）</td></tr>
+            <tr><td>Q7</td><td>詞庫互動填空題</td><td>事實知識 × 記憶／了解</td><td>石灰岩（方解石）與石英（水晶）關鍵名詞提取</td><td>A-1-2, A-2-12（清楚提供詞庫與答題方向）</td></tr>
+            <tr><td>Q8</td><td>素養情境單選題</td><td>概念知識 × 分析</td><td>大廳地板選材之硬度比較與理由推論</td><td>素養導向（真實建築情境＋硬度與建材因果推理）＋ A-2-5~A-2-10</td></tr>
+            <tr><td>Q9</td><td>情境複選評鑑題（多選）</td><td>概念知識 × 評鑑</td><td>校園展覽解說正確性與觀察安全辨誤</td><td>素養導向（真實展覽情境＋課本與作業簿觀察規範整合）</td></tr>
+            <tr><td>Q10</td><td>素養導向雙子題簡答</td><td>程序／概念知識 × 應用與評鑑</td><td>戶外階梯選材與畫筆筆心礦物之決定與理由闡述</td><td>A-2-11, A-2-12（高層次認知理由說明）＋ 素養評分準則（分層給分）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ==================== 題庫與標準定義 ====================
+const QUESTIONS = [
+  {
+    id: 'q1',
+    num: 1,
+    type: 'tf',
+    typeName: '是非題',
+    maxScore: 10,
+    bloom: '事實知識 × 記憶',
+    concepts: ['石灰岩'],
+    rubricTag: 'A-2-1~A-2-4',
+    stem: '石灰岩是製作水泥的主要材料。',
+    answer: true,
+    explain: '【正確 ○】課本 P.91 與習作 P.34 指出，石灰岩主要由方解石組成，是製作水泥的主要材料。'
+  },
+  {
+    id: 'q2',
+    num: 2,
+    type: 'tf',
+    typeName: '是非題',
+    maxScore: 10,
+    bloom: '概念知識 × 了解',
+    concepts: ['板岩', '花崗岩'],
+    rubricTag: 'A-2-1~A-2-4',
+    stem: '原住民族用來建造傳統石板屋的岩石是花崗岩。',
+    answer: false,
+    explain: '【錯誤 ✕】原住民族用來建造傳統石板屋的是「板岩」（容易堆疊且質地堅硬）；花崗岩則常用於一般建築的牆壁與地板。'
+  },
+  {
+    id: 'q3',
+    num: 3,
+    type: 'mc',
+    typeName: '情境單選題',
+    maxScore: 10,
+    bloom: '事實知識 × 應用',
+    concepts: ['石墨'],
+    rubricTag: 'A-2-5~A-2-10',
+    context: '生活情境：小華在文具店買了一支木頭鉛筆，削開後發現中間黑色的「筆心」可以在紙上寫出字跡。',
+    stem: '鉛筆中間黑色的筆心，主要是使用哪一種礦物作為原料？',
+    options: [
+      { key: 'A', text: '石英' },
+      { key: 'B', text: '石墨' },
+      { key: 'C', text: '硫磺' },
+      { key: 'D', text: '方解石' }
+    ],
+    answer: 'B',
+    explain: '【答案 (B) 石墨】課本 P.90 指出，石墨顏色較黑、硬度小，因此可以作為鉛筆筆心的原料。'
+  },
+  {
+    id: 'q4',
+    num: 4,
+    type: 'mc',
+    typeName: '因果單選題',
+    maxScore: 10,
+    bloom: '概念知識 × 了解',
+    concepts: ['硫磺'],
+    rubricTag: 'A-2-5~A-2-10',
+    stem: '人們選用「硫磺」作為製作火藥和煙火的原料，是利用硫磺的哪一項特性？',
+    options: [
+      { key: 'A', text: '顏色較黑且容易在紙上留下痕跡' },
+      { key: 'B', text: '容易燃燒' },
+      { key: 'C', text: '容易堆疊成片狀' },
+      { key: 'D', text: '硬度約為 7 級' }
+    ],
+    answer: 'B',
+    explain: '【答案 (B) 容易燃燒】課本 P.91 指出，硫磺容易燃燒，因此是製作火藥（以及煙火）的原料。選項 A 為石墨特性、C 為板岩特性、D 為花崗岩特性。'
+  },
+  {
+    id: 'q5',
+    num: 5,
+    type: 'match',
+    typeName: '互動連連看（配合題）',
+    maxScore: 10,
+    bloom: '事實知識 × 記憶／了解',
+    concepts: ['石灰岩', '石英', '硫磺', '石墨'],
+    rubricTag: 'A-1-1, 習作P.34',
+    stem: '日常生活中有許多物品的原料來自於岩石或礦物。請先點擊左側的「岩石或礦物」，再點擊右側對應的「生活物品」，完成 4 組配對（每組 2.5 分）：',
+    leftItems: [
+      { id: 'L1', label: '1. 石灰岩' },
+      { id: 'L2', label: '2. 石英' },
+      { id: 'L3', label: '3. 硫磺' },
+      { id: 'L4', label: '4. 石墨' }
+    ],
+    rightItems: [
+      { id: 'R1', label: 'ㄅ. 加工飾品（水晶）' },
+      { id: 'R2', label: 'ㄆ. 煙火與火藥' },
+      { id: 'R3', label: 'ㄇ. 水泥' },
+      { id: 'R4', label: 'ㄈ. 鉛筆筆心' }
+    ],
+    answer: { L1: 'R3', L2: 'R1', L3: 'R2', L4: 'R4' },
+    explain: '【配對正解】1. 石灰岩 → ㄇ. 水泥；2. 石英 → ㄅ. 加工飾品（水晶）；3. 硫磺 → ㄆ. 煙火與火藥；4. 石墨 → ㄈ. 鉛筆筆心。'
+  },
+  {
+    id: 'q6',
+    num: 6,
+    type: 'classify',
+    typeName: '互動分類題',
+    maxScore: 10,
+    bloom: '概念知識 × 分析',
+    concepts: ['石灰岩', '板岩', '花崗岩', '石墨', '硫磺'],
+    rubricTag: 'A-1-1, A-2-12',
+    stem: '岩石與礦物在生活中的用途各有不同。請將下列 5 種材料（可拖曳，或先點選項目再點選下方分類盒）依主要用途正確歸類（每項 2 分）：',
+    items: [
+      { id: 'C1', label: '石灰岩（製水泥）', target: 'build' },
+      { id: 'C2', label: '石墨（鉛筆筆心）', target: 'daily' },
+      { id: 'C3', label: '板岩（石板屋）', target: 'build' },
+      { id: 'C4', label: '硫磺（製火藥）', target: 'daily' },
+      { id: 'C5', label: '花崗岩（牆壁地板）', target: 'build' }
+    ],
+    buckets: [
+      { id: 'build', title: '🏗️ 建築材料類' },
+      { id: 'daily', title: '✏️ 文具、飾品與火藥原料類' }
+    ],
+    explain: '【分類正解】建築材料類：石灰岩（水泥）、板岩（石板屋）、花崗岩（牆壁地板）；文具、飾品與火藥原料類：石墨（鉛筆筆心）、硫磺（火藥）。'
+  },
+  {
+    id: 'q7',
+    num: 7,
+    type: 'fill',
+    typeName: '詞庫互動填空題',
+    maxScore: 10,
+    bloom: '事實知識 × 記憶／了解',
+    concepts: ['石灰岩', '石英'],
+    rubricTag: 'A-1-2, A-2-12',
+    stem: '請點選下方詞庫（或直接輸入），將正確的岩石或礦物名稱填入兩格空格中（每格 5 分）：',
+    wordBank: ['石英', '石灰岩', '板岩', '石墨', '花崗岩', '硫磺'],
+    blanks: [
+      { id: 'b1', prefix: '(1)「', suffix: '」主要是由方解石組成，是製作水泥的主要材料。', answer: '石灰岩' },
+      { id: 'b2', prefix: '(2)「', suffix: '」若有良好的結晶型態，可以稱為水晶，能加工成為飾品。', answer: '石英' }
+    ],
+    explain: '【填空正解】(1) 石灰岩；(2) 石英（良好結晶型態稱水晶，如紫水晶飾品）。'
+  },
+  {
+    id: 'q8',
+    num: 8,
+    type: 'mc',
+    typeName: '素養情境分析單選題',
+    maxScore: 10,
+    bloom: '概念知識 × 分析',
+    concepts: ['花崗岩', '石墨', '硫磺'],
+    rubricTag: '素養導向＋A-2-5~A-2-10',
+    context: '真實情境：設計師正在規劃市立圖書館一樓大廳的地板。這塊地板每天有許多讀者走動、推書車經過，需要「堅硬耐磨、不易刮損」的岩石材料。課本資料顯示：花崗岩硬度約 7 級；石墨硬度小；硫磺容易燃燒。',
+    stem: '設計師應該優先選用哪一種材料來鋪設圖書館大廳地板，原因為何？',
+    options: [
+      { key: 'A', text: '選用花崗岩，因為它的硬度較高（約 7 級），適合作為牆壁與地板等建材' },
+      { key: 'B', text: '選用石墨，因為它的硬度小，適合鋪設在人潮頻繁踩踏的地板上' },
+      { key: 'C', text: '選用硫磺，因為它容易燃燒，可以讓圖書館大廳維持乾燥' },
+      { key: 'D', text: '選用板岩，因為它硬度小，踩踏時不會產生聲音' }
+    ],
+    answer: 'A',
+    explain: '【答案 (A)】大廳地板需要硬度高、耐磨的建材；花崗岩硬度約 7 級，最適合用來製作牆壁、地板等建築材料。板岩特色為易堆疊且質地堅硬，並非硬度小。'
+  },
+  {
+    id: 'q9',
+    num: 9,
+    type: 'multi',
+    typeName: '素養情境評鑑多選題',
+    maxScore: 10,
+    bloom: '概念知識 × 評鑑',
+    concepts: ['石英', '板岩', '花崗岩', '石墨'],
+    rubricTag: '素養導向＋觀察規範',
+    context: '真實情境：六年甲班舉辦「生活中的岩石與礦物」特展，四位同學擔任小小解說員。',
+    stem: '請幫老師檢查，下列哪 2 位同學的解說或觀察做法是「正確」的？（請勾選 2 項，每對 1 項得 5 分，錯選 1 項扣 5 分，最低 0 分）',
+    options: [
+      { key: 'A', text: '小安：這顆紫水晶是有良好結晶型態的石英，可以加工成為飾品。' },
+      { key: 'B', text: '小美：這塊黑色的石墨硬度高達 7 級，適合拿來鋪設建築物的牆壁與地板。' },
+      { key: 'C', text: '阿翰：這塊板岩容易堆疊且質地堅硬，是原住民族建造傳統石板屋的材料。' },
+      { key: 'D', text: '小琪：在教室觀察展示的礦物標本時，我們可以用嘴巴嘗嘗看味道來辨別種類。' }
+    ],
+    answer: ['A', 'C'],
+    explain: '【正解 A、C】小美誤將花崗岩的特性（硬度約7級、牆壁地板建材）套在石墨上（石墨硬度小、用於鉛筆筆心）；小琪違反教室觀察礦物安全原則（作業簿第16回五大題：可以用眼睛看、摸摸看，不可嘗嘗味道）。'
+  },
+  {
+    id: 'q10',
+    num: 10,
+    type: 'short',
+    typeName: '素養導向情境簡答題',
+    maxScore: 10,
+    bloom: '概念與程序知識 × 應用與評鑑',
+    concepts: ['花崗岩', '石墨', '硫磺'],
+    rubricTag: 'A-2-11, A-2-12, 素養評分準則',
+    context: '真實情境：自然博物館正在籌備「石頭生活館」，館方需要設計兩項設施：<br>① 戶外廣場的「石材階梯」（每天日曬雨淋、常被遊客踩踏）；<br>② 體驗區的「天然畫筆筆心」（能直接在紙上畫出黑色線條）。',
+    stem: '請根據你學過的岩石與礦物性質，分別回答以下兩題並寫出「1 個性質理由」：',
+    subQuestions: [
+      {
+        id: 'sq1',
+        label: '(1) 戶外石材階梯應該選擇「花崗岩」還是「硫磺」？請寫出選擇的名稱與 1 個性質理由（5分）：',
+        placeholder: '範例：應選擇花崗岩，因為花崗岩的硬度比較高（約7級），適合當建築材料。',
+        targetName: '花崗岩',
+        reasonKeywords: ['硬度高', '硬度較高', '硬度比較高', '7級', '七級', '堅硬', '耐磨', '建材', '建築', '牆壁', '地板']
+      },
+      {
+        id: 'sq2',
+        label: '(2) 「天然畫筆筆心」應該選擇哪一種礦物？請寫出礦物名稱與 1 個性質理由（5分）：',
+        placeholder: '範例：應選擇石墨，因為石墨顏色比較黑且硬度小，容易留下痕跡。',
+        targetName: '石墨',
+        reasonKeywords: ['黑', '硬度小', '硬度比較小', '硬度低', '軟', '易刮', '留痕', '痕跡', '寫字', '筆心', '筆芯']
+      }
+    ],
+    explain: '【評分準則】<br>(1) 5分：寫出「花崗岩」(2分)＋合理性質理由如硬度較高/約7級/堅硬適合建材(3分)。<br>(2) 5分：寫出「石墨」(2分)＋合理性質理由如顏色較黑/硬度小(3分)。'
+  }
+];
+
+// ==================== 狀態與 LocalStorage ====================
+const STORAGE_KEY = 'rock_mineral_quiz_records_v1';
+let records = loadRecords();
+let currentStudent = null;
+let currentAnswers = {};
+let currentQIndex = 0;
+let showAllQuestions = false;
+let quizStartTime = null;
+let timerInterval = null;
+let activeMatchLeft = null;
+let activeChipId = null;
+let focusedBlankId = 'b1';
+
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRecords() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  } catch (e) {
+    alert('瀏覽器儲存空間不足，請先匯出備份後清空舊紀錄。');
+  }
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ==================== 分頁切換 ====================
+function switchTab(tabId) {
+  document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabId);
+  });
+  document.getElementById(tabId).classList.add('active');
+  if (tabId === 'stats-view') {
+    renderStatsDashboard();
+  }
+  if (tabId === 'quiz-view') {
+    setTimeout(redrawAllMatchLines, 60);
+  }
+}
+
+// ==================== 測驗啟動與計時 ====================
+function startQuiz() {
+  const cls = document.getElementById('stu-class').value.trim() || '未填班級';
+  const seat = document.getElementById('stu-seat').value.trim() || '0';
+  const name = document.getElementById('stu-name').value.trim();
+
+  if (!name) {
+    alert('請先輸入學生姓名再開始作答！');
+    document.getElementById('stu-name').focus();
+    return;
+  }
+
+  currentStudent = { className: cls, seat, name };
+  currentAnswers = {
+    q5: {},
+    q6: { C1: 'pool', C2: 'pool', C3: 'pool', C4: 'pool', C5: 'pool' },
+    q7: { b1: '', b2: '' },
+    q9: [],
+    q10: { sq1: '', sq2: '' }
+  };
+  currentQIndex = 0;
+  showAllQuestions = false;
+  activeMatchLeft = null;
+  activeChipId = null;
+
+  document.getElementById('student-setup-card').classList.add('hidden');
+  document.getElementById('quiz-result-area').classList.add('hidden');
+  document.getElementById('quiz-active-area').classList.remove('hidden');
+  document.getElementById('student-banner').textContent = `作答學生：${cls} ${seat}號 ${name}`;
+  document.getElementById('btn-toggle-all').textContent = '📄 展開全部題目';
+
+  quizStartTime = Date.now();
+  clearInterval(timerInterval);
+  updateTimer();
+  timerInterval = setInterval(updateTimer, 1000);
+
+  renderQuestionDots();
+  renderQuestions();
+  updateProgressUI();
+}
+
+function updateTimer() {
+  if (!quizStartTime) return;
+  const sec = Math.floor((Date.now() - quizStartTime) / 1000);
+  const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+  const ss = String(sec % 60).padStart(2, '0');
+  document.getElementById('timer-display').textContent = `${mm}:${ss}`;
+}
+
+function formatDuration(sec) {
+  const mm = Math.floor(sec / 60);
+  const ss = sec % 60;
+  return mm > 0 ? `${mm}分${ss}秒` : `${ss}秒`;
+}
+
+function isQuestionAnswered(q) {
+  const ans = currentAnswers[q.id];
+  if (q.type === 'tf') return ans === true || ans === false;
+  if (q.type === 'mc') return typeof ans === 'string' && ans.length > 0;
+  if (q.type === 'match') return ans && Object.keys(ans).length === q.leftItems.length;
+  if (q.type === 'classify') return ans && Object.values(ans).every(v => v !== 'pool');
+  if (q.type === 'fill') return ans && ans.b1.trim() !== '' && ans.b2.trim() !== '';
+  if (q.type === 'multi') return Array.isArray(ans) && ans.length > 0;
+  if (q.type === 'short') return ans && ans.sq1.trim() !== '' && ans.sq2.trim() !== '';
+  return false;
+}
+
+function updateProgressUI() {
+  const answeredCount = QUESTIONS.filter(isQuestionAnswered).length;
+  document.getElementById('progress-text').textContent = `已作答 ${answeredCount} / ${QUESTIONS.length} 題`;
+  document.getElementById('progress-fill').style.width = `${(answeredCount / QUESTIONS.length) * 100}%`;
+  renderQuestionDots();
+}
+
+function renderQuestionDots() {
+  const wrap = document.getElementById('q-dots');
+  wrap.innerHTML = QUESTIONS.map((q, idx) => {
+    const classes = ['q-dot'];
+    if (isQuestionAnswered(q)) classes.push('answered');
+    if (!showAllQuestions && idx === currentQIndex) classes.push('current');
+    return `<button class="${classes.join(' ')}" onclick="jumpToQuestion(${idx})" title="第 ${q.num} 題">${q.num}</button>`;
+  }).join('');
+}
+
+function jumpToQuestion(idx) {
+  currentQIndex = idx;
+  if (showAllQuestions) {
+    const el = document.getElementById(`q-card-${QUESTIONS[idx].id}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    renderQuestions();
+  }
+  renderQuestionDots();
+}
+
+function navigateQuestion(delta) {
+  if (showAllQuestions) {
+    showAllQuestions = false;
+    document.getElementById('btn-toggle-all').textContent = '📄 展開全部題目';
+  }
+  const next = currentQIndex + delta;
+  if (next >= 0 && next < QUESTIONS.length) {
+    currentQIndex = next;
+    renderQuestions();
+    renderQuestionDots();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function toggleShowAll() {
+  showAllQuestions = !showAllQuestions;
+  document.getElementById('btn-toggle-all').textContent = showAllQuestions ? '🎯 單題專注模式' : '📄 展開全部題目';
+  renderQuestions();
+  renderQuestionDots();
+}
+
+// ==================== 題目渲染 ====================
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  const listToRender = showAllQuestions ? QUESTIONS : [QUESTIONS[currentQIndex]];
+
+  container.innerHTML = listToRender.map(q => renderSingleQuestionCard(q)).join('');
+
+  document.getElementById('btn-prev').disabled = !showAllQuestions && currentQIndex === 0;
+  document.getElementById('btn-next').disabled = !showAllQuestions && currentQIndex === QUESTIONS.length - 1;
+
+  setTimeout(redrawAllMatchLines, 30);
+}
+
+function renderSingleQuestionCard(q) {
+  let bodyHtml = '';
+  const ans = currentAnswers[q.id];
+
+  if (q.type === 'tf') {
+    bodyHtml = `
+      <div class="tf-group">
+        <button class="tf-btn ${ans === true ? 'selected' : ''}" onclick="setTF('${q.id}', true)">⭕ ○ 正確</button>
+        <button class="tf-btn ${ans === false ? 'selected' : ''}" onclick="setTF('${q.id}', false)">❌ ✕ 錯誤</button>
+      </div>`;
+  } else if (q.type === 'mc') {
+    bodyHtml = `<div class="mc-list">` + q.options.map(opt => `
+      <button class="mc-option ${ans === opt.key ? 'selected' : ''}" onclick="setMC('${q.id}', '${opt.key}')">
+        <span class="mc-key">${opt.key}</span>
+        <span>${escapeHtml(opt.text)}</span>
+      </button>`).join('') + `</div>`;
+  } else if (q.type === 'match') {
+    bodyHtml = `
+      <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.86rem; color:var(--text-muted);">操作提示：先點選左邊一項，再點選右邊對應項目即可畫線配對；點擊已連線的左側項目可重新配對。</span>
+        <button class="btn btn-outline btn-sm" onclick="clearMatch('${q.id}')">🧹 清除重連</button>
+      </div>
+      <div class="match-wrapper" id="match-wrap-${q.id}">
+        <svg class="match-svg" id="match-svg-${q.id}"></svg>
+        <div class="match-col">
+          ${q.leftItems.map(item => {
+            const isActive = activeMatchLeft === item.id;
+            const isPaired = Boolean(ans[item.id]);
+            return `<div class="match-item ${isActive ? 'active' : ''} ${isPaired ? 'paired' : ''}" id="m-${q.id}-${item.id}" onclick="clickMatchLeft('${q.id}', '${item.id}')">
+              <span>${escapeHtml(item.label)}</span><span class="match-dot"></span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div></div>
+        <div class="match-col">
+          ${q.rightItems.map(item => {
+            const isPaired = Object.values(ans).includes(item.id);
+            return `<div class="match-item ${isPaired ? 'paired' : ''}" id="m-${q.id}-${item.id}" onclick="clickMatchRight('${q.id}', '${item.id}')">
+              <span class="match-dot"></span><span>${escapeHtml(item.label)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  } else if (q.type === 'classify') {
+    const poolItems = q.items.filter(it => ans[it.id] === 'pool');
+    bodyHtml = `
+      <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;">
+        操作方式：可將上方標籤<strong>拖曳</strong>至下方分類盒，或<strong>點選標籤</strong>後再點選目標分類盒（點擊已放入的標籤可移回）。
+      </div>
+      <div class="classify-pool" id="pool-${q.id}" ondragover="allowDrop(event)" ondrop="dropToBucket(event, '${q.id}', 'pool')" onclick="clickBucket('${q.id}', 'pool')">
+        ${poolItems.length === 0 ? '<span style="color:#a0aec0; font-size:0.9rem;">✅ 全部項目已分類完成</span>' :
+          poolItems.map(it => `<span class="chip ${activeChipId === it.id ? 'picked' : ''}" draggable="true" ondragstart="dragChip(event, '${it.id}')" onclick="pickChip(event, '${it.id}')">${escapeHtml(it.label)}</span>`).join('')}
+      </div>
+      <div class="buckets-grid">
+        ${q.buckets.map(b => {
+          const bItems = q.items.filter(it => ans[it.id] === b.id);
+          return `<div class="bucket" ondragover="allowDrop(event)" ondrop="dropToBucket(event, '${q.id}', '${b.id}')" onclick="clickBucket('${q.id}', '${b.id}')">
+            <div class="bucket-title"><span>${b.title}</span><span class="badge">${bItems.length} 項</span></div>
+            <div class="bucket-items">
+              ${bItems.map(it => `<span class="chip ${activeChipId === it.id ? 'picked' : ''}" draggable="true" ondragstart="dragChip(event, '${it.id}')" onclick="pickChip(event, '${it.id}')">${escapeHtml(it.label)}</span>`).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  } else if (q.type === 'fill') {
+    bodyHtml = `
+      <div class="word-bank">
+        <span style="font-size:0.85rem; font-weight:700; color:var(--text-muted); align-self:center;">詞庫點選填入：</span>
+        ${q.wordBank.map(w => `<button class="bank-word" onclick="fillWord('${q.id}', '${w}')">${w}</button>`).join('')}
+      </div>
+      <div>
+        ${q.blanks.map(b => `
+          <div class="blank-row">
+            <span>${b.prefix}</span>
+            <input class="blank-input ${focusedBlankId === b.id ? 'focused' : ''}" type="text"
+              value="${escapeHtml(ans[b.id] || '')}"
+              onfocus="focusedBlankId='${b.id}'"
+              oninput="setFill('${q.id}', '${b.id}', this.value)"
+              placeholder="點選或輸入" />
+            <span>${b.suffix}</span>
+          </div>`).join('')}
+      </div>`;
+  } else if (q.type === 'multi') {
+    bodyHtml = `<div class="mc-list">` + q.options.map(opt => {
+      const checked = ans.includes(opt.key);
+      return `<button class="mc-option ${checked ? 'selected' : ''}" onclick="toggleMulti('${q.id}', '${opt.key}')">
+        <span class="mc-key">${checked ? '✓' : opt.key}</span>
+        <span>${escapeHtml(opt.text)}</span>
+      </button>`;
+    }).join('') + `</div>`;
+  } else if (q.type === 'short') {
+    bodyHtml = q.subQuestions.map(sq => `
+      <div class="sa-box">
+        <label for="sa-${sq.id}">${sq.label}</label>
+        <textarea id="sa-${sq.id}" placeholder="${escapeHtml(sq.placeholder)}" oninput="setShort('${q.id}', '${sq.id}', this.value)">${escapeHtml(ans[sq.id] || '')}</textarea>
+      </div>`).join('');
+  }
+
+  return `
+    <div class="q-card" id="q-card-${q.id}">
+      <div class="q-header">
+        <span class="q-num">第 ${q.num} 題（${q.maxScore} 分）</span>
+        <div class="q-tags">
+          <span class="badge">${q.typeName}</span>
+          <span class="badge badge-amber">${q.bloom}</span>
+        </div>
+      </div>
+      ${q.context ? `<div class="q-context">${q.context}</div>` : ''}
+      <div class="q-stem">${q.stem}</div>
+      ${bodyHtml}
+    </div>`;
+}
+
+// ==================== 互動事件處理 ====================
+function setTF(qid, val) {
+  currentAnswers[qid] = val;
+  renderQuestions();
+  updateProgressUI();
+}
+
+function setMC(qid, key) {
+  currentAnswers[qid] = key;
+  renderQuestions();
+  updateProgressUI();
+}
+
+function clickMatchLeft(qid, leftId) {
+  if (currentAnswers[qid][leftId]) {
+    delete currentAnswers[qid][leftId];
+    activeMatchLeft = leftId;
+  } else {
+    activeMatchLeft = (activeMatchLeft === leftId) ? null : leftId;
+  }
+  renderQuestions();
+  updateProgressUI();
+}
+
+function clickMatchRight(qid, rightId) {
+  if (!activeMatchLeft) return;
+  for (const [k, v] of Object.entries(currentAnswers[qid])) {
+    if (v === rightId) delete currentAnswers[qid][k];
+  }
+  currentAnswers[qid][activeMatchLeft] = rightId;
+  activeMatchLeft = null;
+  renderQuestions();
+  updateProgressUI();
+}
+
+function clearMatch(qid) {
+  currentAnswers[qid] = {};
+  activeMatchLeft = null;
+  renderQuestions();
+  updateProgressUI();
+}
+
+function redrawAllMatchLines() {
+  const q5 = QUESTIONS.find(q => q.id === 'q5');
+  const wrap = document.getElementById('match-wrap-q5');
+  const svg = document.getElementById('match-svg-q5');
+  if (!wrap || !svg) return;
+
+  const wrapRect = wrap.getBoundingClientRect();
+  const pairs = currentAnswers.q5 || {};
+  const colors = ['#2b6cb0', '#2f855a', '#b7791f', '#805ad5'];
+  let linesHtml = '';
+
+  q5.leftItems.forEach((item, idx) => {
+    const rightId = pairs[item.id];
+    if (!rightId) return;
+    const leftEl = document.getElementById(`m-q5-${item.id}`);
+    const rightEl = document.getElementById(`m-q5-${rightId}`);
+    if (!leftEl || !rightEl) return;
+
+    const lRect = leftEl.getBoundingClientRect();
+    const rRect = rightEl.getBoundingClientRect();
+    const x1 = lRect.right - wrapRect.left - 8;
+    const y1 = lRect.top + lRect.height / 2 - wrapRect.top;
+    const x2 = rRect.left - wrapRect.left + 8;
+    const y2 = rRect.top + rRect.height / 2 - wrapRect.top;
+
+    linesHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colors[idx % colors.length]}" stroke-width="3.5" stroke-linecap="round" />`;
+  });
+
+  svg.innerHTML = linesHtml;
+}
+
+window.addEventListener('resize', redrawAllMatchLines);
+
+function pickChip(e, chipId) {
+  e.stopPropagation();
+  activeChipId = (activeChipId === chipId) ? null : chipId;
+  renderQuestions();
+}
+
+function dragChip(e, chipId) {
+  e.dataTransfer.setData('text/plain', chipId);
+  activeChipId = chipId;
+}
+
+function allowDrop(e) {
+  e.preventDefault();
+}
+
+function dropToBucket(e, qid, bucketId) {
+  e.preventDefault();
+  e.stopPropagation();
+  const chipId = e.dataTransfer.getData('text/plain') || activeChipId;
+  if (!chipId) return;
+  currentAnswers[qid][chipId] = bucketId;
+  activeChipId = null;
+  renderQuestions();
+  updateProgressUI();
+}
+
+function clickBucket(qid, bucketId) {
+  if (!activeChipId) return;
+  currentAnswers[qid][activeChipId] = bucketId;
+  activeChipId = null;
+  renderQuestions();
+  updateProgressUI();
+}
+
+function fillWord(qid, word) {
+  if (!focusedBlankId) focusedBlankId = 'b1';
+  currentAnswers[qid][focusedBlankId] = word;
+  focusedBlankId = focusedBlankId === 'b1' ? 'b2' : 'b1';
+  renderQuestions();
+  updateProgressUI();
+}
+
+function setFill(qid, blankId, val) {
+  currentAnswers[qid][blankId] = val;
+  updateProgressUI();
+}
+
+function toggleMulti(qid, key) {
+  const arr = currentAnswers[qid] || [];
+  const idx = arr.indexOf(key);
+  if (idx >= 0) {
+    arr.splice(idx, 1);
+  } else {
+    arr.push(key);
+  }
+  currentAnswers[qid] = arr.sort();
+  renderQuestions();
+  updateProgressUI();
+}
+
+function setShort(qid, sqId, val) {
+  currentAnswers[qid][sqId] = val;
+  updateProgressUI();
+}
+
+// ==================== 自動計分引擎 ====================
+function gradeAll(answersObj) {
+  const breakdown = {};
+  let total = 0;
+
+  QUESTIONS.forEach(q => {
+    const ans = answersObj[q.id];
+    let score = 0;
+    let detail = {};
+
+    if (q.type === 'tf' || q.type === 'mc') {
+      score = (ans === q.answer) ? q.maxScore : 0;
+    } else if (q.type === 'match') {
+      let correctPairs = 0;
+      q.leftItems.forEach(l => {
+        if (ans && ans[l.id] === q.answer[l.id]) correctPairs++;
+      });
+      score = correctPairs * 2.5;
+      detail.correctPairs = correctPairs;
+    } else if (q.type === 'classify') {
+      let correctItems = 0;
+      q.items.forEach(it => {
+        if (ans && ans[it.id] === it.target) correctItems++;
+      });
+      score = correctItems * 2;
+      detail.correctItems = correctItems;
+    } else if (q.type === 'fill') {
+      let pts = 0;
+      q.blanks.forEach(b => {
+        const val = ((ans && ans[b.id]) || '').trim();
+        if (val === b.answer) pts += 5;
+      });
+      score = pts;
+    } else if (q.type === 'multi') {
+      const chosen = Array.isArray(ans) ? ans : [];
+      let pts = 0;
+      chosen.forEach(k => {
+        if (q.answer.includes(k)) pts += 5;
+        else pts -= 5;
+      });
+      score = Math.max(0, Math.min(10, pts));
+    } else if (q.type === 'short') {
+      let pts = 0;
+      const subScores = {};
+      q.subQuestions.forEach(sq => {
+        const txt = ((ans && ans[sq.id]) || '').trim();
+        let s = 0;
+        const hasTarget = txt.includes(sq.targetName);
+        if (hasTarget) {
+          s += 2;
+          const hasValidReason = sq.reasonKeywords.some(kw => txt.includes(kw)) ||
+            (sq.id === 'sq1' && txt.includes('硬度') && !txt.includes('硬度小') && !txt.includes('硬度低'));
+          if (hasValidReason) s += 3;
+        }
+        subScores[sq.id] = s;
+        pts += s;
+      });
+      score = pts;
+      detail.subScores = subScores;
+    }
+
+    breakdown[q.id] = { score, maxScore: q.maxScore, detail };
+    total += score;
+  });
+
+  return { totalScore: Math.round(total * 10) / 10, breakdown };
+}
+
+// ==================== 交卷與個人檢討 ====================
+let latestSubmittedRecord = null;
+
+function submitQuiz() {
+  const unanswered = QUESTIONS.filter(q => !isQuestionAnswered(q)).map(q => q.num);
+  if (unanswered.length > 0) {
+    const ok = confirm(`你還有第 ${unanswered.join('、')} 題尚未完成作答，確定要直接交卷嗎？`);
+    if (!ok) return;
+  }
+
+  clearInterval(timerInterval);
+  const durationSec = Math.max(1, Math.floor((Date.now() - quizStartTime) / 1000));
+  const clonedAnswers = JSON.parse(JSON.stringify(currentAnswers));
+  const graded = gradeAll(clonedAnswers);
+
+  const record = {
+    id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    className: currentStudent.className,
+    seat: currentStudent.seat,
+    name: currentStudent.name,
+    submittedAt: new Date().toISOString(),
+    durationSec,
+    totalScore: graded.totalScore,
+    answers: clonedAnswers,
+    breakdown: graded.breakdown,
+    isSample: false
+  };
+
+  records.push(record);
+  saveRecords();
+  latestSubmittedRecord = record;
+
+  renderPersonalResult(record);
+}
+
+function formatStudentAnswerText(q, ans) {
+  if (q.type === 'tf') {
+    if (ans === true) return '○ 正確';
+    if (ans === false) return '✕ 錯誤';
+    return '未作答';
+  }
+  if (q.type === 'mc') {
+    if (!ans) return '未作答';
+    const opt = q.options.find(o => o.key === ans);
+    return opt ? `(${opt.key}) ${opt.text}` : ans;
+  }
+  if (q.type === 'match') {
+    return q.leftItems.map(l => {
+      const rId = ans && ans[l.id];
+      const r = q.rightItems.find(x => x.id === rId);
+      return `${l.label} → ${r ? r.label : '未連'}`;
+    }).join('；');
+  }
+  if (q.type === 'classify') {
+    return q.items.map(it => {
+      const bId = ans && ans[it.id];
+      const b = q.buckets.find(x => x.id === bId);
+      return `${it.label}：${b ? b.title : '未分類'}`;
+    }).join('；');
+  }
+  if (q.type === 'fill') {
+    return `(1) ${(ans && ans.b1) || '空白'} ；(2) ${(ans && ans.b2) || '空白'}`;
+  }
+  if (q.type === 'multi') {
+    if (!Array.isArray(ans) || ans.length === 0) return '未作答';
+    return ans.join('、');
+  }
+  if (q.type === 'short') {
+    return `(1) ${(ans && ans.sq1) || '未填'}<br>(2) ${(ans && ans.sq2) || '未填'}`;
+  }
+  return '';
+}
+
+function renderPersonalResult(record) {
+  document.getElementById('quiz-active-area').classList.add('hidden');
+  document.getElementById('quiz-result-area').classList.remove('hidden');
+
+  document.getElementById('res-score').textContent = record.totalScore;
+  const level = record.totalScore >= 90 ? '🌟 表現優異！' : record.totalScore >= 80 ? '👍 表現優良！' : record.totalScore >= 60 ? '✅ 達成基本精熟' : '💪 加油，來看看錯題解析吧！';
+  document.getElementById('res-title').textContent = `${record.className} ${record.seat}號 ${record.name} — ${level}`;
+  document.getElementById('res-meta').textContent = `作答用時：${formatDuration(record.durationSec)} ｜ 交卷時間：${new Date(record.submittedAt).toLocaleString('zh-TW')}（已儲存至班級統計系統）`;
+
+  const list = document.getElementById('personal-review-list');
+  list.innerHTML = QUESTIONS.map(q => {
+    const bd = record.breakdown[q.id];
+    const statusClass = bd.score === q.maxScore ? 'correct' : bd.score > 0 ? 'partial' : 'wrong';
+    const statusBadge = bd.score === q.maxScore
+      ? `<span class="badge badge-green">完全正確 +${bd.score}分</span>`
+      : bd.score > 0
+        ? `<span class="badge badge-amber">部分得分 +${bd.score} / ${q.maxScore}分</span>`
+        : `<span class="badge badge-red">答錯 0 / ${q.maxScore}分</span>`;
+
+    const stuAnsHtml = q.type === 'short'
+      ? formatStudentAnswerText(q, record.answers[q.id])
+      : escapeHtml(formatStudentAnswerText(q, record.answers[q.id]));
+
+    return `
+      <div class="review-item ${statusClass}">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <strong>第 ${q.num} 題｜${q.typeName}</strong>
+          ${statusBadge}
+        </div>
+        <div style="margin-bottom:6px;">${q.stem}</div>
+        <div style="font-size:0.9rem; color:var(--text-muted);"><strong>你的作答：</strong>${stuAnsHtml}</div>
+        <div class="explain-box">${q.explain}</div>
+      </div>`;
+  }).join('');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetForNextStudent() {
+  document.getElementById('stu-seat').value = '';
+  document.getElementById('stu-name').value = '';
+  document.getElementById('quiz-result-area').classList.add('hidden');
+  document.getElementById('student-setup-card').classList.remove('hidden');
+  document.getElementById('stu-name').focus();
+}
+
+function downloadSingleRecord() {
+  if (!latestSubmittedRecord) return;
+  const blob = new Blob([JSON.stringify([latestSubmittedRecord], null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `岩石礦物評量_${latestSubmittedRecord.className}_${latestSubmittedRecord.seat}_${latestSubmittedRecord.name}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ==================== 統計與檢討分析儀表板 ====================
+function renderStatsDashboard() {
+  const emptyEl = document.getElementById('stats-empty');
+  const contentEl = document.getElementById('stats-content');
+  const reviewCard = document.getElementById('class-review-card');
+  const q10Card = document.getElementById('q10-grading-card');
+  const stuCard = document.getElementById('students-table-card');
+
+  if (records.length === 0) {
+    emptyEl.classList.remove('hidden');
+    contentEl.classList.add('hidden');
+    reviewCard.classList.add('hidden');
+    q10Card.classList.add('hidden');
+    stuCard.classList.add('hidden');
+    return;
+  }
+
+  emptyEl.classList.add('hidden');
+  contentEl.classList.remove('hidden');
+  reviewCard.classList.remove('hidden');
+  q10Card.classList.remove('hidden');
+  stuCard.classList.remove('hidden');
+
+  const n = records.length;
+  const scores = records.map(r => r.totalScore);
+  const avg = (scores.reduce((a, b) => a + b, 0) / n).toFixed(1);
+  const maxS = Math.max(...scores);
+  const minS = Math.min(...scores);
+  const passCount = scores.filter(s => s >= 60).length;
+  const highCount = scores.filter(s => s >= 80).length;
+  const avgSec = Math.round(records.reduce((a, r) => a + (r.durationSec || 0), 0) / n);
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">總作答人數</div><div class="kpi-val">${n} 人</div><div class="kpi-sub">含模擬資料 ${records.filter(r => r.isSample).length} 筆</div></div>
+    <div class="kpi-card"><div class="kpi-label">班級平均分數</div><div class="kpi-val">${avg} 分</div><div class="kpi-sub">最高 ${maxS} / 最低 ${minS} 分</div></div>
+    <div class="kpi-card"><div class="kpi-label">及格率 (≥60分)</div><div class="kpi-val">${Math.round((passCount / n) * 100)}%</div><div class="kpi-sub">${passCount} / ${n} 人達標</div></div>
+    <div class="kpi-card"><div class="kpi-label">優良率 (≥80分)</div><div class="kpi-val">${Math.round((highCount / n) * 100)}%</div><div class="kpi-sub">${highCount} / ${n} 人優良</div></div>
+    <div class="kpi-card"><div class="kpi-label">平均作答時間</div><div class="kpi-val">${formatDuration(avgSec)}</div><div class="kpi-sub">檢核時間合理性 A-2-13</div></div>
+  `;
+
+  // 各題得分率長條圖
+  document.getElementById('chart-questions').innerHTML = QUESTIONS.map(q => {
+    const qAvg = records.reduce((s, r) => s + ((r.breakdown[q.id] && r.breakdown[q.id].score) || 0), 0) / n;
+    const rate = Math.round((qAvg / q.maxScore) * 100);
+    const color = rate < 60 ? '#e53e3e' : rate < 75 ? '#dd6b20' : '#38a169';
+    const warnText = rate < 60 ? ' ⚠️' : '';
+    return `
+      <div class="bar-row">
+        <span title="${q.typeName}">第${q.num}題${warnText}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${rate}%; background:${color};"></div></div>
+        <span style="text-align:right; font-weight:700; color:${color};">${rate}%</span>
+      </div>`;
+  }).join('');
+
+  // 成績區間分佈
+  const bins = [
+    { label: '90–100分', count: scores.filter(s => s >= 90).length, color: '#2f855a' },
+    { label: '80–89分', count: scores.filter(s => s >= 80 && s < 90).length, color: '#3182ce' },
+    { label: '60–79分', count: scores.filter(s => s >= 60 && s < 80).length, color: '#d69e2e' },
+    { label: '0–59分', count: scores.filter(s => s < 60).length, color: '#e53e3e' }
+  ];
+  document.getElementById('chart-distribution').innerHTML = bins.map(b => {
+    const pct = Math.round((b.count / n) * 100);
+    return `
+      <div class="bar-row">
+        <span>${b.label}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${b.color};"></div></div>
+        <span style="text-align:right; font-weight:700;">${b.count}人 (${pct}%)</span>
+      </div>`;
+  }).join('');
+
+  // 主題概念掌握率
+  const conceptList = ['石墨', '石英', '板岩', '石灰岩', '花崗岩', '硫磺'];
+  document.getElementById('chart-concepts').innerHTML = conceptList.map(c => {
+    const relQs = QUESTIONS.filter(q => q.concepts.includes(c));
+    const maxSum = relQs.reduce((s, q) => s + q.maxScore, 0) * n;
+    const gotSum = records.reduce((s, r) => s + relQs.reduce((qs, q) => qs + ((r.breakdown[q.id] && r.breakdown[q.id].score) || 0), 0), 0);
+    const rate = maxSum ? Math.round((gotSum / maxSum) * 100) : 0;
+    const color = rate < 65 ? '#dd6b20' : '#2b6cb0';
+    return `
+      <div class="bar-row">
+        <span>${c}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${rate}%; background:${color};"></div></div>
+        <span style="text-align:right; font-weight:700;">${rate}%</span>
+      </div>`;
+  }).join('');
+
+  renderClassReview();
+  renderQ10GradingTable();
+  renderStudentsTable();
+}
+
+function renderClassReview() {
+  const n = records.length;
+  if (!n) return;
+  const filter = document.getElementById('review-filter').value;
+  const listEl = document.getElementById('class-review-list');
+
+  const html = QUESTIONS.map(q => {
+    const qAvg = records.reduce((s, r) => s + ((r.breakdown[q.id] && r.breakdown[q.id].score) || 0), 0) / n;
+    const rate = Math.round((qAvg / q.maxScore) * 100);
+    if (filter === 'weak' && rate >= 70) return '';
+
+    const fullCount = records.filter(r => r.breakdown[q.id] && r.breakdown[q.id].score === q.maxScore).length;
+    const needHelpNames = records
+      .filter(r => !r.breakdown[q.id] || r.breakdown[q.id].score < q.maxScore)
+      .map(r => `${r.seat}號${r.name}(${r.breakdown[q.id]?.score ?? 0}分)`);
+
+    // 選項統計（適用 TF, MC, Multi）
+    let distHtml = '';
+    if (q.type === 'tf') {
+      const tCnt = records.filter(r => r.answers[q.id] === true).length;
+      const fCnt = records.filter(r => r.answers[q.id] === false).length;
+      distHtml = `<div style="margin-top:8px; font-size:0.88rem;">
+        選項分佈：<span class="badge ${q.answer === true ? 'badge-green' : ''}">○ 正確：${tCnt}人</span>
+        <span class="badge ${q.answer === false ? 'badge-green' : ''}">✕ 錯誤：${fCnt}人</span>
+      </div>`;
+    } else if (q.type === 'mc' || q.type === 'multi') {
+      distHtml = `<div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; font-size:0.86rem;">選項分佈：` +
+        q.options.map(o => {
+          const cnt = records.filter(r => q.type === 'mc' ? r.answers[q.id] === o.key : (r.answers[q.id] || []).includes(o.key)).length;
+          const isAns = q.type === 'mc' ? q.answer === o.key : q.answer.includes(o.key);
+          return `<span class="badge ${isAns ? 'badge-green' : ''}">${o.key}：${cnt}人${isAns ? ' (正解)' : ''}</span>`;
+        }).join('') + `</div>`;
+    }
+
+    const borderCol = rate < 60 ? 'wrong' : rate < 80 ? 'partial' : 'correct';
+    return `
+      <div class="review-item ${borderCol}">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong>第 ${q.num} 題（${q.typeName}｜${q.bloom}）</strong>
+          <div>
+            <span class="badge ${rate < 60 ? 'badge-red' : 'badge-green'}">平均得分率 ${rate}%</span>
+            <span class="badge">滿分人數 ${fullCount}/${n}</span>
+          </div>
+        </div>
+        <div style="margin:6px 0;">${q.stem}</div>
+        ${distHtml}
+        ${needHelpNames.length > 0 ? `<div style="margin-top:8px; font-size:0.86rem; color:var(--warning);"><strong>未滿分／需複習名單：</strong>${escapeHtml(needHelpNames.join('、'))}</div>` : '<div style="margin-top:8px; font-size:0.86rem; color:var(--success);">🎉 全班皆取得滿分！</div>'}
+        <div class="explain-box">${q.explain}</div>
+      </div>`;
+  }).join('');
+
+  listEl.innerHTML = html || '<div class="alert alert-info">🎉 目前沒有得分率低於 70% 的題目，全班整體表現良好！</div>';
+}
+
+function renderQ10GradingTable() {
+  const tbody = document.getElementById('q10-tbody');
+  tbody.innerHTML = records.map(r => {
+    const a10 = r.answers.q10 || {};
+    const score10 = r.breakdown.q10 ? r.breakdown.q10.score : 0;
+    return `
+      <tr>
+        <td><strong>${escapeHtml(r.className)} ${escapeHtml(r.seat)}號</strong><br>${escapeHtml(r.name)}</td>
+        <td>${escapeHtml(a10.sq1 || '（未填寫）')}</td>
+        <td>${escapeHtml(a10.sq2 || '（未填寫）')}</td>
+        <td>
+          <input type="number" min="0" max="10" step="0.5" value="${score10}"
+            onchange="adjustQ10Score('${r.id}', this.value)"
+            style="width:72px; padding:5px 8px; border-radius:6px; border:1px solid var(--border); font-weight:700;" /> / 10
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function adjustQ10Score(recId, newVal) {
+  const val = Math.max(0, Math.min(10, parseFloat(newVal) || 0));
+  const rec = records.find(r => r.id === recId);
+  if (!rec) return;
+  rec.breakdown.q10.score = val;
+  rec.totalScore = Math.round(
+    QUESTIONS.reduce((sum, q) => sum + ((rec.breakdown[q.id] && rec.breakdown[q.id].score) || 0), 0) * 10
+  ) / 10;
+  saveRecords();
+  renderStatsDashboard();
+}
+
+function renderStudentsTable() {
+  const q = (document.getElementById('stu-search').value || '').trim().toLowerCase();
+  const filtered = records.filter(r =>
+    !q || r.name.toLowerCase().includes(q) || String(r.seat).includes(q) || r.className.toLowerCase().includes(q)
+  );
+
+  const tbody = document.getElementById('students-tbody');
+  tbody.innerHTML = filtered.map(r => {
+    const qScores = QUESTIONS.map(qu => {
+      const sc = r.breakdown[qu.id] ? r.breakdown[qu.id].score : 0;
+      const cls = sc === qu.maxScore ? 'color:var(--success);' : sc > 0 ? 'color:var(--accent);' : 'color:var(--danger);';
+      return `<span style="${cls} font-weight:700;" title="第${qu.num}題">${sc}</span>`;
+    }).join(' / ');
+
+    return `
+      <tr>
+        <td>${escapeHtml(r.className)}</td>
+        <td>${escapeHtml(r.seat)}</td>
+        <td><strong>${escapeHtml(r.name)}</strong> ${r.isSample ? '<span class="badge">模擬</span>' : ''}</td>
+        <td><strong style="font-size:1rem; color:${r.totalScore >= 60 ? 'var(--success)' : 'var(--danger)'};">${r.totalScore}</strong></td>
+        <td>${formatDuration(r.durationSec || 0)}</td>
+        <td style="font-size:0.82rem; color:var(--text-muted);">${new Date(r.submittedAt).toLocaleString('zh-TW')}</td>
+        <td style="font-size:0.82rem; white-space:nowrap;">${qScores}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="viewRecordDetail('${r.id}')">檢視</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">刪除</button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function viewRecordDetail(recId) {
+  const rec = records.find(r => r.id === recId);
+  if (!rec) return;
+  latestSubmittedRecord = rec;
+  switchTab('quiz-view');
+  document.getElementById('student-setup-card').classList.add('hidden');
+  document.getElementById('quiz-active-area').classList.add('hidden');
+  renderPersonalResult(rec);
+}
+
+function deleteRecord(recId) {
+  if (!confirm('確定要刪除這筆學生作答紀錄嗎？')) return;
+  records = records.filter(r => r.id !== recId);
+  saveRecords();
+  renderStatsDashboard();
+}
+
+function clearAllRecords() {
+  if (records.length === 0) return;
+  if (!confirm('確定要清空目前所有學生作答紀錄嗎？（建議先匯出備份）')) return;
+  records = [];
+  saveRecords();
+  renderStatsDashboard();
+}
+
+// ==================== 匯入 / 匯出 / 模擬資料 ====================
+function exportCSV() {
+  if (records.length === 0) {
+    alert('目前沒有資料可以匯出！');
+    return;
+  }
+  const headers = ['班級', '座號', '姓名', '總分', '作答秒數', '交卷時間',
+    ...QUESTIONS.map(q => `Q${q.num}(${q.typeName})`), 'Q10(1)作答內容', 'Q10(2)作答內容'];
+
+  const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = records.map(r => {
+    const qScores = QUESTIONS.map(q => (r.breakdown[q.id] && r.breakdown[q.id].score) ?? 0);
+    const a10 = r.answers.q10 || {};
+    return [
+      r.className, r.seat, r.name, r.totalScore, r.durationSec || 0,
+      new Date(r.submittedAt).toLocaleString('zh-TW'),
+      ...qScores, a10.sq1 || '', a10.sq2 || ''
+    ].map(csvCell).join(',');
+  });
+
+  const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `岩石礦物應用_班級評量統計_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportAllJSON() {
+  if (records.length === 0) {
+    alert('目前沒有資料可以備份！');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `岩石礦物應用_完整資料備份_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importJsonFiles(event) {
+  const files = Array.from(event.target.files || []);
+  if (!files.length) return;
+
+  let added = 0;
+  let processed = 0;
+
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const arr = Array.isArray(parsed) ? parsed : [parsed];
+        arr.forEach(item => {
+          if (item && item.name && item.breakdown && !records.some(r => r.id === item.id)) {
+            records.push(item);
+            added++;
+          }
+        });
+      } catch (err) {
+        alert(`檔案 ${file.name} 格式錯誤，無法匯入。`);
+      } finally {
+        processed++;
+        if (processed === files.length) {
+          saveRecords();
+          renderStatsDashboard();
+          alert(`成功匯入 ${added} 筆新學生作答紀錄！`);
+          event.target.value = '';
+        }
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+}
+
+function loadSampleData() {
+  if (records.some(r => r.isSample)) {
+    alert('已載入過模擬班級資料。若要重新產生，請先清空紀錄。');
+    return;
+  }
+
+  const names = ['陳宇軒', '林品妤', '黃柏叡', '張詠晴', '李承恩', '王語彤', '吳冠廷', '劉子瑜', '蔡佳穎', '楊宗翰', '許芷若', '鄭宇澤', '謝沛珊', '郭峻維', '洪心妍'];
+  const sa1Pool = [
+    '選擇花崗岩，因為花崗岩硬度高（約7級），適合作為建材。',
+    '選花崗岩，因為它很堅硬耐磨。',
+    '花崗岩，適合作為牆壁地板材料，但不確定理由。',
+    '選擇硫磺，因為顏色好看。'
+  ];
+  const sa2Pool = [
+    '選擇石墨，因為石墨顏色比較黑而且硬度小。',
+    '石墨，因為它顏色黑、質地軟容易畫出來。',
+    '石墨，可以做筆心。',
+    '石英，因為石英可以當飾品。'
+  ];
+
+  names.forEach((name, i) => {
+    const skill = (i % 5 === 0) ? 0.48 : (i % 3 === 0) ? 0.72 : 0.9;
+    const pick = (good, bad) => Math.random() < skill ? good : bad;
+
+    const ans = {
+      q1: pick(true, false),
+      q2: pick(false, true),
+      q3: pick('B', ['A', 'C', 'D'][i % 3]),
+      q4: pick('B', ['A', 'C', 'D'][i % 3]),
+      q5: {
+        L1: pick('R3', 'R1'),
+        L2: pick('R1', 'R3'),
+        L3: pick('R2', 'R4'),
+        L4: pick('R4', 'R2')
+      },
+      q6: {
+        C1: pick('build', 'daily'),
+        C2: pick('daily', 'build'),
+        C3: pick('build', 'daily'),
+        C4: pick('daily', 'build'),
+        C5: pick('build', 'daily')
+      },
+      q7: {
+        b1: pick('石灰岩', '花崗岩'),
+        b2: pick('石英', '硫磺')
+      },
+      q8: pick('A', ['B', 'C', 'D'][i % 3]),
+      q9: Math.random() < skill ? ['A', 'C'] : (i % 2 === 0 ? ['A', 'B'] : ['A', 'C', 'D']),
+      q10: {
+        sq1: sa1Pool[Math.random() < skill ? (i % 2) : (2 + (i % 2))],
+        sq2: sa2Pool[Math.random() < skill ? (i % 2) : (2 + (i % 2))]
+      }
+    };
+
+    const graded = gradeAll(ans);
+    records.push({
+      id: `sample_${Date.now()}_${i}`,
+      className: '六年甲班',
+      seat: String(i + 1),
+      name,
+      submittedAt: new Date(Date.now() - (15 - i) * 42000).toISOString(),
+      durationSec: 180 + (i * 19) % 210,
+      totalScore: graded.totalScore,
+      answers: ans,
+      breakdown: graded.breakdown,
+      isSample: true
+    });
+  });
+
+  saveRecords();
+  renderStatsDashboard();
+}
+</script>
+</body>
+</html>
